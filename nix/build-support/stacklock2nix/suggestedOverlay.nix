@@ -213,6 +213,22 @@ hfinal: hprev: with haskell.lib.compose; {
   # tests require postgres running
   pg-transact = dontCheck hprev.pg-transact;
 
+  # postgresql-libpq-configure uses a ./configure script that calls pg_config
+  # to find libpq, so it needs both the libpq library to link against and the
+  # pg_config binary available on the PATH.
+  #
+  # Newer Nixpkgs provide a standalone `libpq` package (with a separate
+  # `pg_config` output).  Older Nixpkgs only have `postgresql`.
+  postgresql-libpq-configure =
+    let
+      libpq = pkgs.libpq or pkgs.postgresql;
+      pg_config = libpq.pg_config or libpq;
+    in
+    overrideCabal (drv: {
+      librarySystemDepends = drv.librarySystemDepends or [] ++ [ libpq ];
+      libraryToolDepends = drv.libraryToolDepends or [] ++ [ pg_config ];
+    }) hprev.postgresql-libpq-configure;
+
   # Tests run for a really long time, and also require a broken package.
   prettyprinter = dontCheck hprev.prettyprinter;
 
