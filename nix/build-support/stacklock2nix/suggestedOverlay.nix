@@ -134,6 +134,8 @@ hfinal: hprev: with haskell.lib.compose; {
   # Tests try to use network
   hedis = dontCheck hprev.hedis;
 
+  hint = dontCheck hprev.hint;
+
   # Tests access the network
   hnix = dontCheck hprev.hnix;
 
